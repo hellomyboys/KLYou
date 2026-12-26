@@ -78,7 +78,7 @@ class AppBackupService {
   static Future<BackupImportResult> importBackup(String jsonText) async {
     final Object? decoded = jsonDecode(jsonText);
     if (decoded is! Map<String, dynamic> || decoded['type'] != backupType) {
-      throw const FormatException('Not a 昆仑课表 backup file.');
+      throw const FormatException('Not a KLYou backup file.');
     }
     final int version = (decoded['version'] as num?)?.toInt() ?? 0;
     if (version < 1 || version > backupVersion) {

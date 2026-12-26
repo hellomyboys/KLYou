@@ -5,7 +5,7 @@
     <application android:name="${applicationName}"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="昆仑课表"
+        android:label="KLYou"
         tools:replace="android:label">
 
         <activity android:name="MainActivity"

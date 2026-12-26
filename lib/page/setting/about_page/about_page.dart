@@ -2,7 +2,7 @@
 // Copyright 2025 Traintime PDA authors.
 // SPDX-License-Identifier: MPL-2.0
 //
-// 关于页（昆仑课表）
+// 关于页（KLYou）
 
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -39,7 +39,7 @@ class AboutPage extends StatelessWidget {
             const Center(child: AppIconWidget()),
             const SizedBox(height: 12),
             Text(
-              '昆仑课表',
+              'KLYou',
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
@@ -55,7 +55,7 @@ class AboutPage extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '新疆昆仑科技学院 · 课表软件',
+              '新疆昆仑科技学院 · 校园信息查询',
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
@@ -73,7 +73,7 @@ class AboutPage extends StatelessWidget {
                     trailing: const Icon(Icons.navigate_next_rounded),
                     onTap: () => showLicensePage(
                       context: context,
-                      applicationName: '昆仑课表',
+                      applicationName: 'KLYou',
                       applicationVersion: applicationVersion,
                       applicationIcon: const Padding(
                         padding: EdgeInsets.symmetric(vertical: 16),

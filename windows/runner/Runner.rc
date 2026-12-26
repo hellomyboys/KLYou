@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "io.github.benderblog.traintime_pda" "\0"
-            VALUE "FileDescription", "traintime_pda" "\0"
+            VALUE "FileDescription", "KLYou" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "traintime_pda" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2024 io.github.benderblog.traintime_pda. All rights reserved." "\0"
             VALUE "OriginalFilename", "traintime_pda.exe" "\0"
-            VALUE "ProductName", "traintime_pda" "\0"
+            VALUE "ProductName", "KLYou" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -174,7 +174,7 @@ class _MyAppState extends State<MyApp> {
                 debugShowCheckedModeBanner: false,
                 scrollBehavior: MyCustomScrollBehavior(),
                 navigatorKey: preference.debuggerKey,
-                title: "昆仑课表",
+                title: "KLYou",
                 theme: FlexThemeData.light(
                   colors: useDynamicColor ? null : color.first,
                   colorScheme: lightColorScheme,

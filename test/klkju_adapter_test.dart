@@ -1,4 +1,4 @@
-// 昆仑课表数据 -> XDYou 课表模型 的适配测试
+// KLYou数据 -> XDYou 课表模型 的适配测试
 import 'dart:convert';
 import 'dart:io';
 

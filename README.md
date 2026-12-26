@@ -1,4 +1,4 @@
-# 昆仑课表（KLYou）
+# KLYou
 
 新疆昆仑科技学院（`xjklkju.edu.cn`）的课表 / 校园信息查询 App，基于开源项目 [traintime_pda（XDYou）](https://github.com/BenderBlog/traintime_pda) 1.6.10 改造，使用 Flutter 开发，按 Mozilla Public License 2.0 授权。
 

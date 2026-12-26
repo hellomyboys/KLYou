@@ -1,7 +1,7 @@
 // Copyright 2026 Traintime PDA authors.
 // SPDX-License-Identifier: MPL-2.0
 //
-// 昆仑课表主页（校园信息查询）卡片注册表：
+// KLYou主页（校园信息查询）卡片注册表：
 // 只保留昆仑有数据的入口：成绩查询、学期列表、培养方案、计划完成情况、电费、消费记录。
 
 import 'dart:convert';

@@ -1,4 +1,4 @@
-// 昆仑课表登录页：学号 + 密码（走学校统一身份认证 CAS，不需要图形验证码）。
+// KLYou登录页：学号 + 密码（走学校统一身份认证 CAS，不需要图形验证码）。
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -97,7 +97,7 @@ class _LoginWindowState extends State<LoginWindow> {
                   const Center(child: AppIconWidget(size: 64)),
                   const SizedBox(height: 12),
                   Text(
-                    '昆仑课表',
+                    'KLYou',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -105,7 +105,7 @@ class _LoginWindowState extends State<LoginWindow> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '新疆昆仑科技学院 · 课表',
+                    '新疆昆仑科技学院 · 校园信息查询',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,

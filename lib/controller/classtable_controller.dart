@@ -1,7 +1,7 @@
 // Copyright 2026 Traintime PDA Authours, originally by BenderBlog Rodriguez.
 // SPDX-License-Identifier: MPL-2.0
 //
-// 昆仑课表控制器：从昆仑教务接口拉取课表，并给界面提供各种计算信号。
+// KLYou控制器：从昆仑教务接口拉取课表，并给界面提供各种计算信号。
 
 import 'dart:async';
 

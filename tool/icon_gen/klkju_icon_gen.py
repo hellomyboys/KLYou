@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""昆仑课表图标生成器：沿用 XDYou 原版结构，仅把文字换成 KLYou。
+"""KLYou图标生成器：沿用 XDYou 原版结构，仅把文字换成 KLYou。
 
 结构（512 基准坐标）：
   - 蓝色背景（Android 纯色 #0089DC / iOS 竖向渐变）

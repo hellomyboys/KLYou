@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""生成昆仑课表全部图标产物（沿用 XDYou 原版结构，文字换为 KLYou）。"""
+"""生成KLYou全部图标产物（沿用 XDYou 原版结构，文字换为 KLYou）。"""
 import os, sys, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import klkju_icon_gen as g

@@ -15,7 +15,7 @@ import 'package:watermeter/page/classtable/model/classtable_snapshot.dart';
 import 'package:watermeter/page/classtable/model/classtable_source.dart';
 import 'package:watermeter/repository/logger.dart';
 
-/// 昆仑课表的实时数据源：把控制器的数据收成一份 [ClasstableSnapshot]。
+/// KLYou的实时数据源：把控制器的数据收成一份 [ClasstableSnapshot]。
 ///
 /// 考试与实验数据在昆仑版里没有来源，统一给空值，界面不显示对应卡片。
 class GlobalClasstableDataSource implements ClasstableDataSource {

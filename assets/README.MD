@@ -27,8 +27,8 @@
  - guide：西电信息技术中心
  - experiment_score：物理实验报告系统的分数图片原图
 
-## 昆仑课表图标（2026-12-26 更新）
+## KLYou图标（2026-12-26 更新）
 
-- assets/icon.png、assets/Icon-App-iTunes.png、assets/Icon-App-iTunes-Background.png、assets/icon_foreground.png 为昆仑课表自制图标，仅模仿 XDYou 图标的版式结构（蓝底、白色圆角框、两条横线、粗斜体字），文字为 KLYou（KL = KunLun）。
+- assets/icon.png、assets/Icon-App-iTunes.png、assets/Icon-App-iTunes-Background.png、assets/icon_foreground.png 为KLYou自制图标，仅模仿 XDYou 图标的版式结构（蓝底、白色圆角框、两条横线、粗斜体字），文字为 KLYou（KL = KunLun）。
 - 生成脚本：tool/icon_gen/（klkju_icon_gen.py 绘制、klkju_make_icons.py 输出素材、klkju_round_splash.py 生成圆角启动图）。
 - 原 XDYou 图标（lsy223622 版权所有）已不再参与打包（仅本地归档留作参考）。
