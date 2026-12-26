@@ -86,19 +86,45 @@ class UpdateNoticeController {
   /// 重新获取更新信息；并发调用共用同一个请求。
   Future<void> reloadUpdateNoticeInfo() => _flight ??= _reload();
 
+  /// 上一次检查完成的时间（用于切回前台时判断是否需要重查）
+  DateTime? lastFinishedAt;
+
   Future<void> _reload() async {
     final previous = state.value.info;
     state.value = UpdateNoticeState(loading: true, info: previous);
     try {
-      final result = await _fetchFromGitHub() ?? await fetchFromQuark();
-      if (result == null) {
+      // 两个源并行：夸克国内直连、通常最快，先出结果让主页马上能显示；
+      // GitHub 若也能通，到了之后再覆盖成带详细更新说明的结果（不阻塞界面）。
+      final quarkFuture = fetchFromQuark();
+      final githubFuture = _fetchFromGitHub();
+      final quark = await quarkFuture;
+      if (quark != null) {
+        state.value = UpdateNoticeState(info: quark);
+        unawaited(
+          githubFuture.then((gh) {
+            if (gh != null) {
+              final current = state.value.info;
+              if (current == null ||
+                  (compareVersion(remote: gh.code, local: current.code) ??
+                      false) ||
+                  gh.code == current.code) {
+                state.value = UpdateNoticeState(info: gh);
+              }
+            }
+          }).catchError((_) {}),
+        );
+        return;
+      }
+      final gh = await githubFuture;
+      if (gh == null) {
         throw StateError('无法从 GitHub 或夸克网盘获取版本信息');
       }
-      state.value = UpdateNoticeState(info: result);
+      state.value = UpdateNoticeState(info: gh);
     } catch (e, s) {
       log.handle(e, s, '[UpdateNoticeController][_reload]');
       state.value = UpdateNoticeState(error: e, info: previous);
     } finally {
+      lastFinishedAt = DateTime.now();
       _flight = null;
     }
   }

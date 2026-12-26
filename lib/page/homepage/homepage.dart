@@ -32,7 +32,8 @@ class MainPage extends StatefulWidget {
   State<MainPage> createState() => _MainPageState();
 }
 
-class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
+class _MainPageState extends State<MainPage>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   bool _editMode = false;
   late List<HomepageWidgetEntry> _allEntries;
   final Map<String, double> _shakeAmplitudes = {};
@@ -55,11 +56,25 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     );
     _allEntries = getOrderedEntries();
     // 主页一打开就检查一次更新（照搬旧版 XDYou 的 UpdateNoticeController）
+    WidgetsBinding.instance.addObserver(this);
     unawaited(UpdateNoticeController.i.reloadUpdateNoticeInfo());
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // 从后台切回前台时，如果距上次检查已经超过 10 分钟就再查一次
+    if (state == AppLifecycleState.resumed) {
+      final last = UpdateNoticeController.i.lastFinishedAt;
+      if (last == null ||
+          DateTime.now().difference(last) > const Duration(minutes: 10)) {
+        unawaited(UpdateNoticeController.i.reloadUpdateNoticeInfo());
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _shakeController.dispose();
     super.dispose();
   }
