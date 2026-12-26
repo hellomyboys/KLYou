@@ -40,7 +40,9 @@
 
 ## 安装
 
-- 从本仓库的 Releases 页面下载最新 APK 直接安装（需 Android 9+，minSdk 28）
+- **夸克网盘（国内直连，永久有效，无需梯子）**：<https://pan.quark.cn/s/820c73744d41>（进入后保存到网盘再下载）
+- 本仓库的 Releases 页面：<https://github.com/hellomyboys/KLYou/releases>
+- 下载最新 APK 直接安装（需 Android 9+，minSdk 28）
 - 覆盖安装旧版本即可升级（同一包名 `cn.edu.xjklkju.kebiao`），登录态与本地设置会保留
 
 ## 构建
