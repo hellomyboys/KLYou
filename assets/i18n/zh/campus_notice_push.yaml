@@ -1,0 +1,15 @@
+settings: 推送设置
+title: 校园通知提醒
+switch_title: 允许主动推
+switch_hint: 每天汇总一次今日新增的校园通知并推送通知
+summary_time: 每日汇总时间
+summary_time_hint: 到点后推送一条今日新增通知汇总（默认晚 8 点）
+channels_title: 推送渠道
+channels_hint: 只推送勾选渠道的通知；全部勾选表示全部渠道
+keywords_title: 关键词过滤
+keywords_hint: 用逗号分隔，标题包含任一关键词才推送；留空则不过滤
+save: 保存
+saved: 设置已保存
+need_permission: 请先开启通知权限
+notification_title: 校园通知汇总
+notification_body: 今日新增 {count} 条校园通知

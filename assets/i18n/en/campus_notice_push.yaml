@@ -1,0 +1,15 @@
+settings: Push settings
+title: Campus Notice Alerts
+switch_title: Allow proactive push
+switch_hint: Summarizes today's new campus notices once a day and pushes a notification
+summary_time: Daily summary time
+summary_time_hint: Pushes a summary of today's new notices at this time (default 8 PM)
+channels_title: Push channels
+channels_hint: Only notices from checked channels are pushed
+keywords_title: Keyword filter
+keywords_hint: Comma separated; a notice is pushed only if its title contains any keyword. Leave empty to disable filtering
+save: Save
+saved: Settings saved
+need_permission: Please enable notification permission first
+notification_title: Campus Notice Summary
+notification_body: '{count} new campus notices today'

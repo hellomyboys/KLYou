@@ -1,0 +1,15 @@
+settings: 推送設置
+title: 校園通知提醒
+switch_title: 允許主動推
+switch_hint: 每天匯總一次今日新增的校園通知並推送通知
+summary_time: 每日匯總時間
+summary_time_hint: 到點後推送一條今日新增通知匯總（默認晚 8 點）
+channels_title: 推送渠道
+channels_hint: 只推送勾選渠道的通知；全部勾選表示全部渠道
+keywords_title: 關鍵詞過濾
+keywords_hint: 用逗號分隔，標題包含任一關鍵詞才推送；留空則不過濾
+save: 保存
+saved: 設置已保存
+need_permission: 請先開啟通知權限
+notification_title: 校園通知匯總
+notification_body: 今日新增 {count} 條校園通知

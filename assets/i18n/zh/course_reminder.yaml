@@ -1,0 +1,8 @@
+title: 课前提醒：{name}
+body: '{time} 分钟后开始上课'
+location: 地点：{location}
+teacher: 教师：{teacher}
+class_start_title: 上课了：{name}
+class_start_body: 现在开始上课
+class_end_title: 快下课了：{name}
+class_end_body: '还有 {time} 分钟下课'

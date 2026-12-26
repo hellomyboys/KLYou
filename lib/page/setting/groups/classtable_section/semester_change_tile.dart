@@ -1,0 +1,60 @@
+// Copyright 2026 Traintime PDA authors.
+// SPDX-License-Identifier: MPL-2.0
+
+import 'package:material_ui/material_ui.dart';
+import 'package:ming_cute_icons/ming_cute_icons.dart';
+
+import 'package:watermeter/controller/classtable_controller.dart';
+import 'package:watermeter/generated/translations.g.dart';
+import 'package:watermeter/page/public_widget/context_extension.dart';
+import 'package:watermeter/page/public_widget/toast.dart';
+import 'package:watermeter/page/setting/semester_settings_page.dart';
+import 'package:watermeter/repository/preference.dart' as preference;
+import 'package:watermeter/repository/system_calendar_sync_service.dart';
+
+class SemesterChangeTile extends StatefulWidget {
+  const SemesterChangeTile({super.key});
+
+  @override
+  State<SemesterChangeTile> createState() => _SemesterChangeTileState();
+}
+
+class _SemesterChangeTileState extends State<SemesterChangeTile> {
+  bool get _isSemesterAwareControllerLoading =>
+      ClassTableController.i.schoolClassTableStateSignal.value.isLoading;
+
+  Future<void> _waitForSemesterAwareReloads() async {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    final stopwatch = Stopwatch()..start();
+    while (_isSemesterAwareControllerLoading &&
+        stopwatch.elapsed < const Duration(seconds: 30)) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> _changeSemester() async {
+    final changed = await context.push<bool>(const SemesterSettingsPage());
+    if (changed != true || !mounted) return;
+
+    setState(() {});
+    showToast(context: context, msg: context.t.setting.semesterUpdateData);
+    await _waitForSemesterAwareReloads();
+    await maybeAutoSyncSystemCalendar();
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: const Icon(MingCuteIcons.mgc_calendar_month_line),
+      title: Text(context.t.setting.semesterChange),
+      subtitle: Text(
+        context.t.setting.semesterChangeDescription(
+          semester: preference.getString(preference.Preference.currentSemester),
+        ),
+      ),
+      trailing: const Icon(Icons.navigate_next),
+      onTap: _changeSemester,
+    );
+  }
+}

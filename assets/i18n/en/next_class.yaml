@@ -1,0 +1,7 @@
+title: Next class
+in_class: In class
+in_class_hint: Tap "Next class" to see the next class
+body: '{name} · {time} · {place}'
+body_no_place: '{name} · {time}'
+no_class: No more classes — relax and enjoy!
+action_show_next: Next class

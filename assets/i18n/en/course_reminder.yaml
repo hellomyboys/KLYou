@@ -1,0 +1,8 @@
+title: 'Pre-class Reminder: {name}'
+body: Class starts in {time} minutes
+location: 'Location: {location}'
+teacher: 'Teacher: {teacher}'
+class_start_title: 'Class started: {name}'
+class_start_body: Class has started
+class_end_title: 'Class ending soon: {name}'
+class_end_body: '{time} minutes left'

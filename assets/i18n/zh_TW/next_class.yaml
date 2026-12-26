@@ -1,0 +1,7 @@
+title: 下一節課
+in_class: 正在上課
+in_class_hint: 點「下一節課」看下節安排
+body: '{name} · {time} · {place}'
+body_no_place: '{name} · {time}'
+no_class: 沒課啦，可以放寬心玩了
+action_show_next: 下一節課
