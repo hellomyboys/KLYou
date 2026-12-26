@@ -13,9 +13,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:watermeter/controller/classtable_controller.dart';
 import 'package:watermeter/controller/semester_controller.dart';
+import 'package:watermeter/controller/update_notice_controller.dart';
 import 'package:watermeter/page/homepage/homepage_edit_mode.dart';
 import 'package:watermeter/page/homepage/homepage_widget_registry.dart';
 import 'package:watermeter/page/homepage/info_widget/classtable_card.dart';
+import 'package:watermeter/page/homepage/notice_card/update_card.dart';
 import 'package:watermeter/page/homepage/staggered_grid.dart';
 import 'package:watermeter/page/public_widget/toast.dart';
 import 'package:watermeter/repository/system_calendar_sync_service.dart';
@@ -52,6 +54,8 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       CurvedAnimation(parent: _shakeController, curve: Curves.easeInOut),
     );
     _allEntries = getOrderedEntries();
+    // 主页一打开就检查一次更新（照搬旧版 XDYou 的 UpdateNoticeController）
+    unawaited(UpdateNoticeController.i.reloadUpdateNoticeInfo());
   }
 
   @override
@@ -205,6 +209,8 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
         child: ListView(
           padding: const EdgeInsets.all(8),
           children: [
+            const UpdateCard(),
+            const SizedBox(height: 4),
             const ClassTableCard(),
             if (_editMode)
               Padding(

@@ -11,13 +11,8 @@ import 'package:watermeter/page/public_widget/app_icon.dart';
 import 'package:watermeter/page/public_widget/setting/setting_section_scaffold.dart';
 import 'package:watermeter/page/public_widget/setting/setting_segmented_list.dart';
 import 'package:watermeter/page/setting/settings_category_page.dart';
+import 'package:watermeter/repository/app_links.dart';
 import 'package:watermeter/repository/preference.dart' as preference;
-
-/// 项目开源地址（GitHub）
-const String kProjectUrl = 'https://github.com/hellomyboys/KLYou';
-
-/// 夸克网盘分享链接（国内直连，不走 GitHub）
-const String kQuarkShareUrl = 'https://pan.quark.cn/s/820c73744d41';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
