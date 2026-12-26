@@ -90,6 +90,7 @@ class _ScorePageState extends State<ScorePage> {
           try {
             return await _session.fetchGrades(semester);
           } catch (e, s) {
+            if (e is KlkjuAuthException) rethrow;
             log.handle(e, s, '[ScorePage][_load] semester=${semester.name}');
             return null;
           }

@@ -85,6 +85,44 @@ class KlkjuSession {
     if (secret.isNotEmpty && api.secret != secret) api.secret = secret;
   }
 
+  Future<bool>? _reloginFlight;
+
+  /// 登录过期时用本地记住的学号 + 密码静默重登（登录页承诺「登录一次后自动记住」）。
+  Future<bool> _reloginSilently() {
+    return _reloginFlight ??= () async {
+      try {
+        final account = pref.getString(pref.Preference.idsAccount);
+        final password = pref.getString(pref.Preference.idsPassword);
+        if (account.isEmpty || password.isEmpty) return false;
+        await login(account: account, password: password);
+        log.info('[KlkjuSession] 登录态失效，已用本地记住的账号自动重新登录');
+        return true;
+      } catch (e) {
+        log.warning('[KlkjuSession][_reloginSilently] 自动重登失败: $e');
+        return false;
+      } finally {
+        _reloginFlight = null;
+      }
+    }();
+  }
+
+  /// 带自动重登的业务请求：识别到登录失效时重登一次并重试，仍失败则原样返回。
+  Future<KlkjuApiResponse> _postWithRelogin(
+    String path, [
+    Map<String, String> params = const {},
+  ]) async {
+    _syncAuthFromPreference();
+    var response = await api.post(path, params);
+    if (!response.isSuccess &&
+        _looksLikeAuthError(response.errCode, response.errMsg)) {
+      if (await _reloginSilently()) {
+        _syncAuthFromPreference();
+        response = await api.post(path, params);
+      }
+    }
+    return response;
+  }
+
   final SingleFlight<FetchResult<ClassTableData>> _classTableFlight =
       SingleFlight<FetchResult<ClassTableData>>();
 
@@ -303,7 +341,7 @@ class KlkjuSession {
   Future<List<KlkjuSemester>> fetchSemesters() async {
     _syncAuthFromPreference();
     try {
-      final response = await api.post('/common/get-semester', {
+      final response = await _postWithRelogin('/common/get-semester', {
         'biz_type_id': '1',
       });
       if (response.isSuccess) {
@@ -438,7 +476,7 @@ class KlkjuSession {
   /// 取一个学期的成绩：`/student/exam/grade/get-grades`。
   Future<KlkjuGrades> fetchGrades(KlkjuSemester semester) async {
     _syncAuthFromPreference();
-    final response = await api.post('/student/exam/grade/get-grades', {
+    final response = await _postWithRelogin('/student/exam/grade/get-grades', {
       'biz_type_id': '1',
       'semester_id': semester.id,
     });
@@ -478,7 +516,7 @@ class KlkjuSession {
   /// 取培养方案：`/student/course/plan/my-plan`。
   Future<KlkjuPlan> fetchPlan() async {
     _syncAuthFromPreference();
-    final response = await api.post('/student/course/plan/my-plan', {
+    final response = await _postWithRelogin('/student/course/plan/my-plan', {
       'biz_type_id': '1',
     });
     if (!response.isSuccess) {
@@ -497,7 +535,7 @@ class KlkjuSession {
   /// `/student/course/plan/completion/my-plan-completion`。
   Future<KlkjuPlanCompletion> fetchPlanCompletion() async {
     _syncAuthFromPreference();
-    final response = await api.post(
+    final response = await _postWithRelogin(
       '/student/course/plan/completion/my-plan-completion',
       {'biz_type_id': '1'},
     );
@@ -622,7 +660,7 @@ class KlkjuSession {
     DateTime weekStart,
   ) async {
     final end = weekStart.add(const Duration(days: 6));
-    final response = await api.post(
+    final response = await _postWithRelogin(
       '/student/course/schedule/get-course-tables',
       {
         'biz_type_id': '1',
@@ -648,6 +686,8 @@ class KlkjuSession {
   }
 
   bool _looksLikeAuthError(String code, String message) {
+    // 网关会话过期时可能直接返回空响应（HTTP 200、无 body），这时 err_code / err_msg 都为空
+    if (code.isEmpty && message.isEmpty) return true;
     final text = '$code $message'.toLowerCase();
     return text.contains('token') ||
         text.contains('登录') ||
