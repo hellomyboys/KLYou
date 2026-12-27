@@ -99,6 +99,18 @@ class AboutPage extends StatelessWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.cloud_download_rounded),
+                    title: const Text('Gitee 下载（国内直连，免登录）'),
+                    subtitle: const Text(kGiteeReleasesUrl),
+                    trailing: const Icon(Icons.open_in_new_rounded),
+                    onTap: () {
+                      launchUrl(
+                        Uri.parse(kGiteeReleasesUrl),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.cloud_download_rounded),
                     title: const Text('夸克网盘下载（国内直连）'),
                     subtitle: const Text(kQuarkShareUrl),
                     trailing: const Icon(Icons.open_in_new_rounded),

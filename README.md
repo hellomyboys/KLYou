@@ -21,7 +21,7 @@
 ## 功能
 
 ### 校园信息查询（主页）
-- **自动检查更新**：打开主页时自动检查新版本，有更新时主页顶部出现「有新版本发布，请立刻更新！」提醒，点开可看更新内容并跳转夸克网盘下载；设置 → 程序信息里也可手动「检查软件更新」（GitHub Releases 与夸克网盘双来源，国内直连可用）
+- **自动检查更新**：打开主页时自动检查新版本，有更新时主页顶部出现「有新版本发布，请立刻更新！」提醒，点开可看更新内容并一键下载（优先 Gitee 直链，打不开可点「夸克网盘」备用）；设置 → 程序信息里也可手动「检查软件更新」（GitHub Releases 与夸克网盘双来源，国内直连可用）
 - **课表卡**：显示今日 / 明日课程摘要，点进去是完整课表页
 - **课表**：按周拉取整个学期（20 周）并离线缓存；周次切换、课程详情、当前时间线、手动添加自定义课程
 - **成绩查询**：搜索课程、按学期筛选、点课程多选统计 GPA / 加权均分 / 学分、查看成绩明细
@@ -41,8 +41,9 @@
 
 ## 安装
 
+- **Gitee 发行版（国内直连，免登录直接下载，推荐）**：<https://gitee.com/jkljjcn/klyou/releases>
 - **夸克网盘（国内直连，永久有效，无需梯子）**：<https://pan.quark.cn/s/820c73744d41>（进入后保存到网盘再下载）
-- 本仓库的 Releases 页面：<https://github.com/hellomyboys/KLYou/releases>
+- GitHub Releases（需能正常访问 GitHub）：<https://github.com/hellomyboys/KLYou/releases>
 - 下载最新 APK 直接安装（需 Android 9+，minSdk 28）
 - 覆盖安装旧版本即可升级（同一包名 `cn.edu.xjklkju.kebiao`），登录态与本地设置会保留
 
@@ -112,4 +113,5 @@ screenshots/            README 截图
 
 觉得本软件有用的话，请给我一个 star ⭐
 
-项目地址：<https://github.com/hellomyboys/KLYou>
+- GitHub 项目地址：<https://github.com/hellomyboys/KLYou>
+- Gitee 镜像仓库（国内直连）：<https://gitee.com/jkljjcn/klyou>

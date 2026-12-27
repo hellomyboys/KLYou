@@ -3,7 +3,9 @@
 //
 // 更新提示控制器：照搬旧版 XDYou 的 UpdateNoticeController 交互，
 // 数据源换成 KLYou 自己的发布渠道：
-//   1) 主源：GitHub Releases（api.github.com，能访问 GitHub 时可用，带更新说明）；
+//   1) 主源：GitHub Releases（api.github.com，能访问 GitHub 时可用）。
+//      拉取全部 Release，每个版本只写本版增量更新点，这里按本机版本
+//      自动筛出「比本机新」的版本并分节合并（跨几个版本就合并几节）；
 //   2) 后备：夸克网盘分享页（pan.quark.cn / drive.quark.cn，国内直连），
 //      读取分享根目录里的文件夹名 KLYou_vX.Y.Z 得到最新版本号。
 
@@ -15,10 +17,25 @@ import 'package:watermeter/repository/app_links.dart';
 import 'package:watermeter/repository/logger.dart';
 import 'package:watermeter/repository/preference.dart' as pref;
 
-/// 服务器上的最新版本信息
-class UpdateNoticeInfo {
+/// 一个版本的更新说明
+class UpdateSection {
   final String code;
   final List<String> updates;
+
+  const UpdateSection({required this.code, required this.updates});
+}
+
+/// 服务器上的最新版本信息（含需要展示的多个版本更新说明）
+class UpdateNoticeInfo {
+  /// 线上最新版本号
+  final String code;
+
+  /// 比本机新的各版本更新说明，按版本号从新到旧排列
+  final List<UpdateSection> sections;
+
+  /// 因版本太多被折叠掉的更早版本数量
+  final int olderSkipped;
+
   final String downloadUrl;
 
   /// 来源：'github' 或 'quark'
@@ -26,7 +43,8 @@ class UpdateNoticeInfo {
 
   const UpdateNoticeInfo({
     required this.code,
-    required this.updates,
+    required this.sections,
+    this.olderSkipped = 0,
     required this.downloadUrl,
     required this.source,
   });
@@ -45,6 +63,14 @@ class UpdateNoticeState {
   });
 }
 
+/// 聚合结果
+class UpdateAggregate {
+  final List<UpdateSection> sections;
+  final int olderSkipped;
+
+  const UpdateAggregate({required this.sections, required this.olderSkipped});
+}
+
 class UpdateNoticeController {
   UpdateNoticeController._();
 
@@ -55,6 +81,9 @@ class UpdateNoticeController {
   );
 
   Future<void>? _flight;
+
+  /// 上一次检查完成的时间（用于切回前台时判断是否需要重查）
+  DateTime? lastFinishedAt;
 
   /// true: 有新版本；false: 已是最新；null: 本地版本比线上还新（测试版）
   bool? get isNewVersionAvailable {
@@ -69,25 +98,51 @@ class UpdateNoticeController {
     required String remote,
     required String local,
   }) {
+    final c = compareCodes(remote, local);
+    if (c > 0) return true;
+    if (c < 0) return null;
+    return false;
+  }
+
+  /// 版本号数值比较：a>b 返回 1，a<b 返回 -1，相等返回 0。
+  static int compareCodes(String a, String b) {
     List<int> parse(String v) => v
         .split('.')
         .map((e) => int.tryParse(e.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0)
         .toList();
-    final r = parse(remote);
-    final l = parse(local);
-    final n = r.length < l.length ? r.length : l.length;
+    final x = parse(a);
+    final y = parse(b);
+    final n = x.length < y.length ? x.length : y.length;
     for (var i = 0; i < n; i++) {
-      if (r[i] > l[i]) return true;
-      if (r[i] < l[i]) return null;
+      if (x[i] != y[i]) return x[i] > y[i] ? 1 : -1;
     }
-    return false;
+    if (x.length == y.length) return 0;
+    return x.length > y.length ? 1 : -1;
+  }
+
+  /// 纯函数：从全部 Release（每个版本只含本版增量说明）里筛出比 [localVersion]
+  /// 新的版本，按版本从新到旧排序，最多保留 [maxSections] 个版本，
+  /// 其余更早的版本计入 [UpdateAggregate.olderSkipped]。
+  static UpdateAggregate aggregateReleases({
+    required List<UpdateSection> releases,
+    required String localVersion,
+    int maxSections = 3,
+  }) {
+    final newer = releases
+        .where((r) => compareCodes(r.code, localVersion) > 0)
+        .toList()
+      ..sort((a, b) => compareCodes(b.code, a.code));
+    if (newer.length <= maxSections) {
+      return UpdateAggregate(sections: newer, olderSkipped: 0);
+    }
+    return UpdateAggregate(
+      sections: newer.sublist(0, maxSections),
+      olderSkipped: newer.length - maxSections,
+    );
   }
 
   /// 重新获取更新信息；并发调用共用同一个请求。
   Future<void> reloadUpdateNoticeInfo() => _flight ??= _reload();
-
-  /// 上一次检查完成的时间（用于切回前台时判断是否需要重查）
-  DateTime? lastFinishedAt;
 
   Future<void> _reload() async {
     final previous = state.value.info;
@@ -105,9 +160,7 @@ class UpdateNoticeController {
             if (gh != null) {
               final current = state.value.info;
               if (current == null ||
-                  (compareVersion(remote: gh.code, local: current.code) ??
-                      false) ||
-                  gh.code == current.code) {
+                  compareCodes(gh.code, current.code) >= 0) {
                 state.value = UpdateNoticeState(info: gh);
               }
             }
@@ -135,7 +188,7 @@ class UpdateNoticeController {
     final dio = Dio(
       BaseOptions(
         connectTimeout: const Duration(seconds: 4),
-        receiveTimeout: const Duration(seconds: 5),
+        receiveTimeout: const Duration(seconds: 6),
         headers: {
           'Accept': 'application/vnd.github+json',
           'User-Agent': 'KLYou-Android',
@@ -143,21 +196,44 @@ class UpdateNoticeController {
       ),
     );
     try {
+      // 拉全部 Release（新→旧），每个 Release 正文只写本版增量更新点
       final resp = await dio.get(
-        'https://api.github.com/repos/$kGitHubRepo/releases/latest',
+        'https://api.github.com/repos/$kGitHubRepo/releases',
+        queryParameters: {'per_page': 30},
       );
       final data = resp.data;
-      if (data is! Map) return null;
-      var code = (data['tag_name'] ?? '').toString();
-      if (code.startsWith('v') || code.startsWith('V')) {
-        code = code.substring(1);
+      if (data is! List) return null;
+      final all = <UpdateSection>[];
+      for (final raw in data) {
+        if (raw is! Map) continue;
+        if (raw['draft'] == true) continue;
+        var code = (raw['tag_name'] ?? '').toString();
+        if (code.startsWith('v') || code.startsWith('V')) {
+          code = code.substring(1);
+        }
+        if (!RegExp(r'^\d+(\.\d+)+$').hasMatch(code)) continue;
+        all.add(
+          UpdateSection(
+            code: code,
+            updates: _parseChangelog((raw['body'] ?? '').toString()),
+          ),
+        );
       }
-      if (!RegExp(r'^\d+(\.\d+)+$').hasMatch(code)) return null;
-      final updates = _parseChangelog((data['body'] ?? '').toString());
+      if (all.isEmpty) return null;
+      // 线上最新版本号 = 所有 Release 里版本号最大的
+      var latest = all.first.code;
+      for (final s in all) {
+        if (compareCodes(s.code, latest) > 0) latest = s.code;
+      }
+      final agg = aggregateReleases(
+        releases: all,
+        localVersion: pref.packageInfo.version,
+      );
       return UpdateNoticeInfo(
-        code: code,
-        updates: updates,
-        downloadUrl: kQuarkShareUrl,
+        code: latest,
+        sections: agg.sections,
+        olderSkipped: agg.olderSkipped,
+        downloadUrl: giteeApkUrl(latest),
         source: 'github',
       );
     } catch (e) {
@@ -236,13 +312,19 @@ class UpdateNoticeController {
         final name = (item['file_name'] ?? '').toString();
         final m = RegExp(r'^KLYou_v(\d+(?:\.\d+)+)$').firstMatch(name);
         if (m != null) {
+          final code = m.group(1)!;
           return UpdateNoticeInfo(
-            code: m.group(1)!,
-            updates: const [
-              '请点击「下载安装包」前往夸克网盘下载新版本，覆盖安装即可升级，登录态与本地设置会保留。',
-              '详细更新内容见分享页里的 README.md。',
+            code: code,
+            sections: [
+              UpdateSection(
+                code: code,
+                updates: const [
+                  '请点击「下载安装包」前往夸克网盘下载新版本，覆盖安装即可升级，登录态与本地设置会保留。',
+                  '详细更新内容见分享页里的 README.md。',
+                ],
+              ),
             ],
-            downloadUrl: kQuarkShareUrl,
+            downloadUrl: giteeApkUrl(code),
             source: 'quark',
           );
         }
